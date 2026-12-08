@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101b2a" />
+  <meta name="description" content="Reuse-first sheet cutting planner for small workshops. Track offcuts and create practical cutting layouts." />
+  <title>OffcutIQ — Material Reuse Planner</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#planner" aria-label="OffcutIQ home">
+        <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+        <span class="brand-name">offcut<span>iq</span><small>MAKE MORE. WASTE LESS.</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="planner"><span class="nav-icon">▦</span><span>Cutting planner</span></button>
+        <button class="nav-item" data-view="inventory"><span class="nav-icon">▤</span><span>Material bank</span><span class="nav-count" id="nav-stock-count">0</span></button>
+        <button class="nav-item" data-view="history"><span class="nav-icon">◷</span><span>Job history</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="local-card"><span class="local-dot"></span><div><strong>Saved on this device</strong><small>Your workshop data stays in this browser.</small></div></div>
+        <button class="sidebar-link" id="export-backup">⇩ <span>Export data backup</span></button>
+        <button class="sidebar-link" id="import-backup-trigger">⇧ <span>Import data backup</span></button>
+        <input type="file" id="import-backup-file" accept="application/json,.json" hidden />
+        <div class="sidebar-footer">OffcutIQ <span>Prototype · v0.1</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> offcut<span>iq</span></div>
+        <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="breadcrumb-current">Cutting planner</strong></div>
+        <div class="topbar-right"><span class="status-pill"><i></i> Local workspace</span><button class="avatar" title="Local workshop">W</button></div>
+      </header>
+
+      <section class="view active" id="view-planner">
+        <div class="page-heading">
+          <div><div class="eyebrow">MATERIAL EFFICIENCY</div><h1>Cutting planner</h1><p>Plan the next job using material you already have.</p></div>
+          <div class="heading-actions"><button class="button button-quiet" id="clear-planner">Clear form</button><button class="button button-primary" id="run-optimizer"><span>✳</span> Generate cutting plan</button></div>
+        </div>
+
+        <div class="planner-grid">
+          <div class="form-column">
+            <section class="panel order-panel">
+              <div class="panel-title"><div class="step-number">01</div><div><h2>Job details</h2><p>What are you making?</p></div></div>
+              <div class="field-grid two-col">
+                <label class="field"><span>Job name <em>*</em></span><input id="job-name" type="text" maxlength="60" placeholder="e.g. Kitchen cabinet order" /></label>
+                <label class="field"><span>Material <em>*</em></span><input id="job-material" type="text" list="material-options" placeholder="e.g. Commercial plywood" /><datalist id="material-options"></datalist></label>
+                <label class="field"><span>Thickness</span><div class="input-unit"><input id="job-thickness" type="number" min="0" step="0.1" value="18" /><span>mm</span></div></label>
+                <label class="field"><span>Blade kerf</span><div class="input-unit"><input id="job-kerf" type="number" min="0" step="0.1" value="3.2" /><span>mm</span></div><small class="field-hint">Material removed by the cutting blade.</small></label>
+              </div>
+            </section>
+
+            <section class="panel parts-panel">
+              <div class="panel-title panel-title-between"><div class="title-with-step"><div class="step-number">02</div><div><h2>Required pieces</h2><p>Add every size needed for this job.</p></div></div><button class="button button-small button-outline" id="add-part">＋ Add piece</button></div>
+              <div class="parts-table-wrap">
+                <table class="parts-table"><thead><tr><th>Piece / part name</th><th>Width</th><th>Height</th><th>Qty</th><th>Rotate</th><th></th></tr></thead><tbody id="parts-body"></tbody></table>
+              </div>
+              <div class="parts-note"><span>ⓘ</span> Dimensions are entered in millimetres. Rotation is allowed only when checked.</div>
+            </section>
+
+            <section class="panel supply-panel">
+              <div class="panel-title"><div class="step-number">03</div><div><h2>New sheet settings</h2><p>Used only when existing stock cannot fulfil the order.</p></div></div>
+              <div class="field-grid three-col">
+                <label class="field"><span>New sheet width</span><div class="input-unit"><input id="new-width" type="number" min="1" value="2440" /><span>mm</span></div></label>
+                <label class="field"><span>New sheet height</span><div class="input-unit"><input id="new-height" type="number" min="1" value="1220" /><span>mm</span></div></label>
+                <label class="field"><span>Price per new sheet</span><div class="input-unit"><span class="prefix">₹</span><input id="new-price" type="number" min="0" step="0.01" placeholder="e.g. 1450" /></div></label>
+              </div>
+              <div class="field min-offcut-field"><label class="field"><span>Minimum remnant size to keep</span><div class="input-unit"><input id="min-offcut" type="number" min="0" step="1" value="100" /><span>mm (each side)</span></div></label></div>
+              <div class="supply-note"><span>↗</span> OffcutIQ will check matching offcuts first, then stocked full sheets, and only then recommend buying new sheets.</div>
+            </section>
+            <div class="form-bottom"><span class="required-note"><em>*</em> Required fields</span><button class="button button-primary button-wide" id="run-optimizer-bottom">Generate cutting plan <span>→</span></button></div>
+          </div>
+
+          <aside class="side-column">
+            <section class="panel stock-summary-panel">
+              <div class="side-panel-heading"><div><div class="eyebrow">YOUR MATERIAL BANK</div><h2>Available stock</h2></div><button class="icon-button" id="go-inventory" title="Manage inventory">↗</button></div>
+              <div class="stock-big-number" id="stock-total">0 <small>pieces</small></div>
+              <div class="stock-summary-line"><span><i class="stock-dot offcut-dot"></i>Reusable offcuts</span><strong id="stock-offcuts">0</strong></div>
+              <div class="stock-summary-line"><span><i class="stock-dot sheet-dot"></i>Full sheets</span><strong id="stock-sheets">0</strong></div>
+              <div class="stock-empty" id="stock-empty"><span>▧</span><p>Your material bank is empty.</p><button class="text-button" id="add-first-stock">＋ Add your first offcut</button></div>
+            </section>
+            <section class="tip-card"><div class="tip-icon">✦</div><div><strong>Reuse before you buy</strong><p>OffcutIQ searches existing offcuts first. Add accurate dimensions to get a more useful cutting plan.</p></div></section>
+            <section class="how-panel"><div class="eyebrow">HOW IT WORKS</div><div class="how-step"><b>1</b><span>Enter the job's required piece sizes.</span></div><div class="how-step"><b>2</b><span>Match them to your existing stock.</span></div><div class="how-step"><b>3</b><span>Review the layout and save usable offcuts.</span></div></section>
+          </aside>
+        </div>
+        <section class="results-section" id="results-section" hidden></section>
+      </section>
+
+      <section class="view" id="view-inventory">
+        <div class="page-heading"><div><div class="eyebrow">WORKSHOP MATERIALS</div><h1>Material bank</h1><p>Keep a searchable record of full sheets and reusable offcuts.</p></div><button class="button button-primary" id="open-stock-modal"><span>＋</span> Add material</button></div>
+        <section class="metric-row"><div class="metric-card"><span>ALL STOCK PIECES</span><strong id="inv-total">0</strong><small>Full sheets and offcuts</small></div><div class="metric-card"><span>REUSABLE OFFCUTS</span><strong id="inv-offcuts">0</strong><small>Potential material for new jobs</small></div><div class="metric-card"><span>FULL SHEETS</span><strong id="inv-sheets">0</strong><small>Available in your workshop</small></div></section>
+        <section class="panel inventory-panel"><div class="inventory-toolbar"><div><h2>Stored material</h2><p id="inventory-subtitle">0 pieces recorded</p></div><div class="toolbar-controls"><input class="search-input" id="inventory-search" type="search" placeholder="Search material…" /><select id="inventory-filter"><option value="all">All stock</option><option value="offcut">Offcuts</option><option value="sheet">Full sheets</option></select></div></div><div class="table-scroll"><table class="inventory-table"><thead><tr><th>Material</th><th>Type</th><th>Dimensions</th><th>Thickness</th><th>Location / note</th><th>Added</th><th></th></tr></thead><tbody id="inventory-body"></tbody></table></div><div class="empty-state" id="inventory-empty"><div class="empty-illustration">▤</div><h3>No material recorded yet</h3><p>Add dimensions of the sheets and offcuts currently available in your workshop.</p><button class="button button-primary" id="empty-add-stock">＋ Add material</button></div></section>
+      </section>
+
+      <section class="view" id="view-history">
+        <div class="page-heading"><div><div class="eyebrow">PAST OPTIMIZATIONS</div><h1>Job history</h1><p>Review completed cutting plans and material reuse.</p></div><button class="button button-outline" id="export-history">⇩ Export history</button></div>
+        <section class="panel history-panel"><div class="inventory-toolbar"><div><h2>Optimized jobs</h2><p id="history-subtitle">No jobs optimized yet</p></div></div><div class="table-scroll"><table class="inventory-table"><thead><tr><th>Job</th><th>Material</th><th>Pieces</th><th>Existing stock used</th><th>New sheets</th><th>Date</th><th></th></tr></thead><tbody id="history-body"></tbody></table></div><div class="empty-state" id="history-empty"><div class="empty-illustration">◷</div><h3>Your job history will appear here</h3><p>Generate a cutting plan and save it to create your first history record.</p><button class="button button-primary" data-go-planner>Open cutting planner</button></div></section>
+      </section>
+
+      <footer class="app-footer"><span>OffcutIQ · Material reuse planner</span><span>Calculations are estimates. Verify every layout and cut before production.</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="stock-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="stock-modal-title">
+      <div class="modal-header"><div><div class="eyebrow">MATERIAL BANK</div><h2 id="stock-modal-title">Add material</h2><p>Enter the dimensions measured in your workshop.</p></div><button class="icon-button close-modal" aria-label="Close">×</button></div>
+      <form id="stock-form">
+        <div class="field-grid two-col">
+          <label class="field full-span"><span>Material name <em>*</em></span><input id="stock-material" required maxlength="45" placeholder="e.g. Commercial plywood" /></label>
+          <label class="field"><span>Stock type</span><select id="stock-type"><option value="offcut">Reusable offcut</option><option value="sheet">Full sheet</option></select></label>
+          <label class="field"><span>Thickness</span><div class="input-unit"><input id="stock-thickness" type="number" min="0" step="0.1" required placeholder="e.g. 18" /><span>mm</span></div></label>
+          <label class="field"><span>Width <em>*</em></span><div class="input-unit"><input id="stock-width" required type="number" min="1" step="0.1" placeholder="e.g. 600" /><span>mm</span></div></label>
+          <label class="field"><span>Height / bounding height <em>*</em></span><div class="input-unit"><input id="stock-height" required type="number" min="1" step="0.1" placeholder="e.g. 400" /><span>mm</span></div></label>
+          <label class="field full-span"><span>Piece shape</span><select id="stock-shape"><option value="rectangle">Rectangle</option><option value="polygon">Irregular outline (draw it)</option></select><small class="field-hint">For an irregular piece, width and height describe its outer bounding box.</small></label>
+          <div class="field full-span shape-editor" id="shape-editor" hidden>
+            <div class="shape-editor-head"><strong>Draw the usable outline</strong><span id="shape-point-count">0 corners</span></div>
+            <p class="field-hint">Click around the material edge in order. Do not cross your own lines. Leave damaged areas outside the outline.</p>
+            <canvas id="shape-canvas" width="520" height="300" aria-label="Draw irregular material outline by clicking corners"></canvas>
+            <div class="shape-editor-actions"><button class="button button-small button-outline" type="button" id="undo-shape-point">Undo last corner</button><button class="button button-small button-quiet" type="button" id="clear-shape-points">Clear outline</button></div>
+          </div>
+          <label class="field full-span"><span>Location / note <small>(optional)</small></span><input id="stock-note" maxlength="80" placeholder="e.g. Rack B, near cutting table" /></label>
+        </div>
+        <div class="modal-actions"><button type="button" class="button button-quiet close-modal">Cancel</button><button type="submit" class="button button-primary">Save to material bank</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

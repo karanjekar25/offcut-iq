@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.env
+
+styles.css.before-saw
+ANTIGRAVITY_REVIEW_PROMPT.md
+src/app.js.before-saw
