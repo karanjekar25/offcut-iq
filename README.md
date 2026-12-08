@@ -1,100 +1,258 @@
-# OffcutIQ — Material Reuse & Cutting Planner
+# OffcutIQ
+### Material Reuse & Cutting Intelligence for Small Workshops
 
-OffcutIQ is a lightweight browser-based planning tool for small workshops that cut sheet materials such as plywood, MDF, acrylic and sheet metal. It plans rectangular parts on rectangular stock and supports simple drawn polygon outlines for irregular stock pieces.
+**Remember leftovers. Reuse intelligently. Waste less.**
 
-**Core idea:** check existing offcuts first, then already-stocked full sheets, and recommend buying new sheets only when current stock cannot fit the required parts.
+[![Live Demo](https://img.shields.io/badge/Live-Demo-orange)](https://offcut-iq.vercel.app/)
+[![GitHub](https://img.shields.io/badge/GitHub-Repository-black?logo=github)](https://github.com/buildwithatharva/OffCutIQ)
 
-## What works in this prototype
+**Live application:** https://offcut-iq.vercel.app/  
+**Source code:** https://github.com/buildwithatharva/OffCutIQ
 
-- Add, search, filter and remove actual workshop stock records (offcuts and full sheets).
-- Create a job with multiple rectangular part sizes, quantities and optional rotation.
-- Record rectangular stock or draw a simple irregular polygon outline (for example, an L-shaped offcut) by clicking its corners.
-- Validate polygon outlines so self-crossing shapes and points outside the bounding box are rejected.
-- Match stock by material name and thickness; unlike materials are never mixed.
-- Generate a reuse-first cutting layout using a deterministic guillotine heuristic for rectangular stock and a conservative grid-search fit check for polygon stock.
-- Include a blade-kerf allowance in placement dimensions.
-- Show each used stock sheet as a visual cutting layout.
-- Estimate how many new sheets are avoided against a new-sheet-only baseline.
-- Identify leftover rectangles above a configurable minimum side length when rectangular stock is used.
-- Show polygon outlines and the rectangular parts placed inside them on the cutting map.
-- Save a job, consume the stock pieces used by that job, and add calculated rectangular remnants to inventory.
-- Review saved plans in job history, print/save a plan as PDF, and export/import a JSON workspace backup.
-- Store records in the current browser using `localStorage`. No account or external API is required.
+---
 
-## Run locally
+## 1. The problem
 
-Requirements: a modern browser and Node.js (only needed to run the automated tests).
+When workshops cut sheet materials such as plywood, MDF, acrylic or sheet metal, usable pieces are often left behind. These offcuts may be stored without clear labels, measurements or records.
 
-1. Extract the project folder.
-2. Open a terminal in the `OffcutIQ` folder.
-3. Start a static web server:
+When another order arrives, workers may not know which leftovers are available or whether a piece is suitable for the new job. A workshop can end up purchasing fresh material while usable stock remains overlooked.
 
-   ```bash
-   npx serve .
-   ```
+The challenge is not only how to cut a new sheet efficiently. It is also how to keep track of the material that remains after each job and make it available for future work.
 
-   Or use Python:
+For small workshops, better visibility of existing stock can support better purchasing decisions, reduce avoidable material use and make day-to-day planning more organised.
 
-   ```bash
-   python -m http.server 8000
-   ```
+## 2. The solution: OffcutIQ
 
-4. Open the local URL printed by the server (for Python, `http://localhost:8000`).
+**OffcutIQ is a browser-based material management and cutting-planning tool that helps workshops track their available sheet stock, prioritise suitable offcuts and plan cutting jobs visually.**
 
-Do not open `index.html` directly with `file://`; the browser may block JavaScript modules. Use a local server.
+It connects three stages of the workshop process:
 
-## Automated tests
+1. **Record what is available** — maintain a digital inventory of full sheets and leftover pieces.
+2. **Plan what is needed** — enter a job and check compatible existing stock before relying on new sheets.
+3. **Carry leftovers forward** — save a completed job and record qualifying remnants for possible use in future jobs.
+
+The central idea is simple:
+
+> **Before buying more material, check what is already available. Before treating a leftover as waste, check whether it can be used again.**
+
+## 3. Key features
+
+### Digital Material Bank
+- Add, search, filter and remove stock records.
+- Record material type, thickness, dimensions and stock category.
+- Track both full sheets and offcuts.
+- Add simple irregular stock pieces by drawing their polygon outline.
+- Keep different materials and thicknesses separate.
+
+### Reuse-first cutting planner
+- Create jobs with multiple rectangular components and quantities.
+- Set material, thickness, kerf and standard new-sheet dimensions.
+- Allow rotation for individual parts where appropriate.
+- Check compatible existing offcuts first, then stored full sheets, before recommending new sheets.
+- Prevent incompatible materials or thicknesses from being mixed in a job.
+
+### Visual cutting layouts
+- View how requested parts are placed on each selected stock piece.
+- Review the layouts before taking a plan to the workshop floor.
+- View rectangular parts placed within supported irregular stock outlines.
+
+### Step-by-step cutting simulation
+- Play, pause, restart and move through the placement sequence.
+- Use previous and next controls to inspect individual placement steps.
+- Adjust simulation speed.
+- Switch between static layout and simulation views.
+
+### Remnant tracking and job history
+- Save a completed plan.
+- Update inventory by consuming stock used in the saved job.
+- Add qualifying rectangular remnants back to the Material Bank.
+- Review previously saved jobs in Job History.
+- Print or save a plan as PDF.
+
+### Workspace backup and session continuity
+- Export and import a JSON workspace backup.
+- Keep inventory and saved job records in the current browser.
+- Restore the active planner session after a page refresh using browser storage.
+
+### Planning insights
+- View material-use and cutting-plan information.
+- Estimate how many new sheets may be avoided compared with a new-sheet-only baseline.
+- Estimate avoided purchase cost when a new-sheet price is entered.
+
+*These figures are planning estimates based on the entered inventory, dimensions and price. They are not verified financial savings or a guarantee of reduced waste.*
+
+## 4. How it works
+
+```text
+Add full sheets and offcuts to the Material Bank
+                     |
+                     v
+        Create a job and enter components
+                     |
+                     v
+     Match material and thickness requirements
+                     |
+                     v
+       Check existing offcuts first
+                     |
+                     v
+       Check stored full sheets next
+                     |
+                     v
+   Recommend new sheets if existing stock is
+                 insufficient
+                     |
+                     v
+       Generate visual cutting layouts
+                     |
+                     v
+       Review the plan and simulation
+                     |
+                     v
+           Complete the physical job
+                     |
+                     v
+      Save the job and record remnants
+                     |
+                     v
+       Make usable remnants available
+              for future planning
+```
+
+### Typical workflow
+
+1. Open **Material Bank** and enter the stock physically available in the workshop. Measure dimensions carefully and select the correct material and thickness.
+2. For an irregular offcut, use the outline tool to draw its usable boundary.
+3. Open **Cutting Planner** and enter the job name, material, thickness, kerf and required components.
+4. Enter the dimensions of a standard new sheet and its price if a cost estimate is required.
+5. Generate the plan and inspect each cutting layout, stock selection and warning.
+6. Use the simulation to review the placement sequence.
+7. Verify the plan independently before physical cutting.
+8. After completing the job, save the plan and qualifying offcuts.
+9. Review the updated inventory and use the saved remnants as candidates for later jobs.
+
+## 5. Planning logic and algorithm
+
+OffcutIQ uses a **reuse-first allocation strategy**:
+
+1. It filters available stock by matching material and thickness.
+2. It checks compatible offcuts before stored full sheets.
+3. It considers new sheets when the existing compatible stock cannot accommodate the remaining parts.
+4. It accounts for the entered blade kerf when calculating placement dimensions.
+5. It considers rotation only when rotation is enabled for a part.
+
+For rectangular stock, the planner uses a deterministic guillotine-style placement heuristic. Requested parts are ordered by area, and the planner selects a suitable available area and splits the remaining space into rectangular sections.
+
+For irregular stock, the application supports simple user-drawn polygon outlines and uses a conservative grid-search fit check to test rectangular part placement.
+
+This approach is intended to provide a practical visual planning aid. It is **not a guaranteed globally optimal nesting algorithm**. Another algorithm may find a layout with fewer sheets or less unused area.
+
+## 6. Technology
+
+- **HTML** — application structure.
+- **CSS** — interface styling and responsive presentation.
+- **JavaScript (ES modules)** — inventory, planning, validation and simulation logic.
+- **Browser `localStorage`** — local workspace and planner-session persistence.
+- **Node.js built-in test runner** — automated tests.
+
+The application is designed as a lightweight static web app and does not require a backend service or user account.
+
+## 7. Run locally
+
+### Requirements
+- A modern web browser.
+- Node.js for running the automated tests.
+- Python or a static file server for serving the application locally.
+
+### Start the application
+
+1. Clone or download this repository.
+2. Open a terminal in the project folder.
+3. Start a local server.
+
+Using Python:
+
+```bash
+python -m http.server 8000
+```
+
+Or using a static server such as `serve`:
+
+```bash
+npx serve .
+```
+
+4. Open the local address shown by the server. With Python, visit:
+
+```text
+http://localhost:8000
+```
+
+Use a local server instead of opening `index.html` directly with `file://`, because browsers may restrict JavaScript modules when a page is opened directly from the file system.
+
+### Run automated tests
 
 ```bash
 npm test
 ```
 
-The tests cover invalid input, reuse-first allocation, material/thickness matching, rotation, oversized parts, offcut generation, polygon validation, self-crossing outline rejection and placements inside/away from concave polygon notches.
+The test command uses Node.js's built-in test runner. The suite covers areas such as invalid inputs, reuse-first allocation, material and thickness matching, rotation, oversized parts, remnant generation, polygon validation and placement checks, as well as planner and simulation behaviour.
 
-## First-use workflow
+## 8. Data storage and privacy
 
-1. Open **Material bank** and add the sheets and offcuts physically available in the workshop. Enter the measured width, height, material and thickness accurately. For an irregular piece, choose **Irregular outline**, click its corners in order on the drawing grid and save. The width and height fields are the outline's bounding box; draw within that box.
-2. Open **Cutting planner** and enter a job name, material, thickness, kerf and each required piece's dimensions and quantity.
-3. Enter the standard new-sheet dimensions. Add its price to estimate avoided purchase cost; without a price, the planner still calculates a layout but does not show a currency estimate.
-4. Generate the plan. Review every cutting map and warning.
-5. Before production, independently verify measurements, grain direction, defects, edge margins, clamps and machine-specific constraints.
-6. After the job is completed, choose **Save plan & offcuts**. Used stock records are consumed and qualifying rectangular remnants are added to the material bank. For a polygon-shaped stock piece, physically measure and redraw the actual remaining outline before adding it back; polygon remnant decomposition is not automatic in this version.
-7. Export a workspace backup regularly. Data is stored in the current browser on the current device.
+- Workspace data is stored in the browser's `localStorage` on the current device.
+- The current prototype does not upload workshop inventory or job data to a remote application server.
+- There is no account-based access, multi-device synchronisation or shared team workspace.
+- Clearing browser site data may remove locally stored records.
+- Use the JSON export feature to create a backup and store it somewhere safe.
 
-## Algorithm and assumptions
+## 9. Current scope and limitations
 
-OffcutIQ expands each requested part by the entered kerf allowance, sorts pieces from larger area to smaller area, and places them using a best-area-fit guillotine split. It searches matching offcuts before matching stored full sheets and newly purchased sheets. Rotation is considered only for parts whose rotate option is enabled.
+OffcutIQ is a working prototype. It is intended to support planning and material visibility, not to replace workshop measurement, operator judgement or machine-specific safety checks.
 
-This is a practical heuristic. It is **not** guaranteed to find the globally optimal layout, and it may fail to find a layout that another nesting algorithm could find. The layout is a planning aid, not CNC/G-code and not a substitute for a qualified operator's review. The simple two-rectangle guillotine split is intended to produce non-overlapping rectangular remnants; it does not model saw access, clamps, grain direction, defects, edge trim, blade entry/exit, cutting sequence certification or machine-specific restrictions.
+Current limitations include:
 
-All dimensions must use the same unit. The interface is labelled in millimetres. Material names and thicknesses must match to be considered compatible. The current version cuts rectangular parts from rectangular stock and from simple, user-drawn polygon stock outlines. Polygon placement uses a conservative grid search and is not a full irregular-nesting solver; it may miss valid placements. It rejects self-crossing outlines and checks that part edges remain inside the polygon, but does not model polygon holes, curved boundaries, automatic decomposition of irregular leftover fragments, or precise machine-specific toolpaths. Defects can only be excluded by drawing the usable boundary around them. It also does not perform shared-kerf optimisation, multi-stage cutting constraints, or nesting across different materials/thicknesses in one job.
+- Stock dimensions and material details must be entered manually.
+- The planner handles one material and one thickness per job.
+- Requested components are rectangular.
+- Irregular stock support is limited to simple, user-drawn polygon outlines.
+- Polygon placement uses a conservative grid search and may miss placements that another nesting method could find.
+- Irregular leftover shapes are not automatically reconstructed after cutting. The remaining piece must be physically measured and redrawn before it is added to inventory.
+- The rectangular-stock heuristic is not guaranteed to produce an optimal layout.
+- The planner does not model every workshop condition, such as grain direction, material defects, clamps, edge trimming, saw access or machine-specific cutting restrictions.
+- Plans are not CNC/G-code and are not certified machine-ready instructions.
+- Cost and avoided-sheet figures are estimates based on user-entered values, not audited savings.
 
-Estimated purchase avoided is calculated by comparing the number of new sheets in the generated plan with a simple new-sheet-only plan, multiplied by the entered new-sheet price. It is a scenario estimate, not a verified accounting saving or a quote.
+**Always verify material measurements, usable boundaries, defects, grain direction, cutting clearances and machine requirements before production. A qualified operator must review every plan.**
 
-## Data and privacy
+## 10. Intended users and use cases
 
-The app runs in the browser and saves its workspace in `localStorage`. It does not upload workshop data to a server. Clearing browser site data can remove the workspace, so use the JSON backup feature.
+OffcutIQ is designed with small workshops in mind, particularly businesses that regularly cut sheet materials for:
 
-## Deployment
+- Furniture and cabinet making.
+- Modular interiors and storage units.
+- Plywood and MDF fabrication.
+- Acrylic and plastic sheet work.
+- Other sheet-based fabrication workflows, where the material and cutting requirements are compatible with the current planner.
 
-This is a static site and can be deployed to GitHub Pages, Netlify or Vercel without a backend. Publish the contents of this folder as the site root. For a public hackathon submission, make sure the deployed link is reachable in a private/incognito browser session.
+The prototype focuses on helping users answer two practical questions:
 
-## Hackathon positioning
+- **What usable material do we already have?**
+- **Can any of it be used for the job we need to complete?**
 
-**Problem:** Smaller workshops may track leftover sheet material informally, making reusable offcuts hard to find when the next order arrives.
+## 11. Why OffcutIQ matters
 
-**Solution:** A reuse-first material bank plus a cutting planner that makes existing rectangular and simple irregular stock searchable and produces a visual layout for a new job.
+A leftover piece may look insignificant after one job. But when usable pieces are repeatedly unrecorded or overlooked, workshops lose the opportunity to use material they have already paid for.
 
-**Primary user:** A small furniture, plywood, acrylic or sheet-fabrication workshop.
+OffcutIQ aims to make those pieces visible and searchable, bring reuse into the cutting-planning process, and help workshops make more informed decisions before purchasing additional stock.
 
-**Differentiation to demonstrate:** not just arranging cuts on a fresh sheet, but checking measured offcuts already in the workshop, including simple irregular outlines, and carrying calculated rectangular remnants forward into the next job. Polygon remnants must be remeasured and redrawn after physical cutting.
+It is a practical step towards more organised material management and more resource-conscious workshop operations.
 
-## Current limitations
+## 12. Project links
 
-- Single-device/local-browser storage; there is no multi-user sync or authentication.
-- Stock records are manually entered; no barcode, camera measurement or ERP integration yet.
-- Only one material and one thickness are planned per job.
-- The heuristic may use more sheets or produce more waste than a commercial optimiser.
-- Irregular stock support is limited to simple polygons and rectangular requested parts; the polygon grid search may miss some possible fits.
-- Irregular remnant shapes are not automatically reconstructed after a cut; users must measure and redraw the actual leftover.
-- The app does not certify a cut plan as safe or machine-ready.
+- **Live application:** https://offcut-iq.vercel.app/
+- **GitHub repository:** https://github.com/buildwithatharva/OffCutIQ
+
+---
+
+**OffcutIQ — Remember leftovers. Reuse intelligently. Waste less.**
